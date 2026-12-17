@@ -42,7 +42,25 @@ if st.button("🔄 Refresh Data from Supabase"):
 df_clean, df_summary = load_data() 
  
 # Filter sidebar 
- 
+
+
+# Filter kategori magnitudo
+st.sidebar.header("Filter Magnitude Category")
+
+categories = ["Semua"] + sorted(
+    df_clean["magnitude_category"].dropna().unique().tolist()
+)
+
+selected_category = st.sidebar.selectbox(
+    "Pilih Kategori Magnitudo",
+    categories
+)
+
+if selected_category != "Semua":
+    filtered = filtered[
+        filtered["magnitude_category"] == selected_category
+    ]
+
  
 st.sidebar.header("Filter Data") 
 min_mag = st.sidebar.slider("Minimum Magnitude", 0.0, 8.0, 2.0, 0.5) 
