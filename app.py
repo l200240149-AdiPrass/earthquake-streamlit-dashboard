@@ -78,6 +78,28 @@ c3.metric("Max Magnitude", f"{filtered['magnitude'].max():.2f}" if len(filtered)
 c4.metric("Tsunami Alerts", int(filtered["tsunami"].fillna(0).sum()) if len(filtered) else 0) 
  
 # Grafik & Peta 
+
+
+# Grafik distribusi kedalaman
+st.subheader("Earthquake Depth Distribution")
+
+fig_depth = px.histogram(
+    filtered,
+    x="depth_km",
+    nbins=20,
+    title="Distribution of Earthquake Depth",
+    labels={
+        "depth_km": "Depth (km)",
+        "count": "Number of Events"
+    }
+)
+
+st.plotly_chart(
+    fig_depth,
+    use_container_width=True
+)
+
+
 col_left, col_right = st.columns([1, 1.3]) 
 with col_left: 
     st.subheader("Events by Magnitude Category") 
