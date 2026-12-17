@@ -1,0 +1,2 @@
+# earthquake-monitoring
+tuags kuliah
