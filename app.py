@@ -34,10 +34,19 @@ def load_data():
             text("SELECT * FROM public.earthquakes_summary ORDER BY total_events DESC"), 
             conn, 
         ) 
-    return df_clean, df_summary 
+    return df_clean, df_summary
+ 
+df_depth = pd.read_sql(
+    text("""
+        SELECT * FROM public.earthquakes_depth_summary
+        ORDER BY total_events DESC
+    """),
+    conn
+)
  
 if st.button("🔄 Refresh Data from Supabase"): 
     st.cache_data.clear() 
+
  
 df_clean, df_summary = load_data() 
  
