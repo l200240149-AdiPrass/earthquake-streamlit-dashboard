@@ -225,6 +225,10 @@ if search_place and "place" in filtered.columns:
 # =========================
 # KPI METRICS
 # =========================
+# =========================
+# KPI METRICS
+# =========================
+st.subheader("Ringkasan Data Gempa")
 c1, c2, c3, c4, c5 = st.columns(5)
 total_events = len(filtered)
 avg_mag = filtered["magnitude"].mean() if total_events else None
@@ -237,6 +241,139 @@ c2.metric("Average Magnitude", f"{avg_mag:.2f}" if pd.notna(avg_mag) else "-")
 c3.metric("Max Magnitude", f"{max_mag:.2f}" if pd.notna(max_mag) else "-")
 c4.metric("Average Depth", f"{avg_depth:.2f} km" if pd.notna(avg_depth) else "-")
 c5.metric("Tsunami Alerts", f"{tsunami_total:,}")
+
+st.divider()
+
+# =========================
+# GRAFIK KEDALAMAN
+# =========================
+col_depth_chart, col_depth_table = st.columns([1.6, 1])
+with col_depth_chart:
+    st.subheader("Earthquake Depth Distribution (Filtered)")
+    if total_events and "depth_km" in filtered.columns:
+        fig_depth = px.histogram(filtered, x="depth_km", nbins=20)
+        st.plotly_chart(fig_depth, use_container_width=True)
+    else:
+        st.info("Tidak ada data kedalaman untuk filter saat ini.")
+
+with col_depth_table:
+    st.subheader("Earthquake Depth Summary")
+    if not df_depth.empty:
+        st.dataframe(df_depth, use_container_width=True, hide_index=True)
+    else:
+        st.info("Data ringkasan kedalaman belum tersedia.")
+
+st.divider()
+
+# =========================
+# KATEGORI MAGNITUDO & PETA
+# =========================
+col_left, col_right = st.columns([1, 1.3])
+with col_left:
+    st.subheader("Events by Magnitude Category")
+    if not df_mag.empty and {"magnitude_category", "total_events"}.issubset(df_mag.columns):
+        fig_bar = px.bar(
+            df_mag,
+            x="magnitude_category",
+            y="total_events",
+            color="magnitude_category",
+            text="total_events",
+        )
+        st.plotly_chart(fig_bar, use_container_width=True)
+    elif total_events:
+        mag_counts = filtered["magnitude_category"].value_counts().reset_index()
+        mag_counts.columns = ["magnitude_category", "total_events"]
+        fig_bar = px.bar(
+            mag_counts,
+            x="magnitude_category",
+            y="total_events",
+            color="magnitude_category",
+            text="total_events",
+        )
+        st.plotly_chart(fig_bar, use_container_width=True)
+    else:
+        st.info("Data kategori magnitudo belum tersedia.")
+
+with col_right:
+    st.subheader("Earthquake Epicenter Map")
+    if {"latitude", "longitude"}.issubset(filtered.columns):
+        map_data = filtered[["latitude", "longitude"]].dropna().rename(
+            columns={"latitude": "lat", "longitude": "lon"}
+        )
+        if not map_data.empty:
+            st.map(map_data)
+        else:
+            st.info("Koordinat kosong pada data terfilter.")
+    else:
+        st.info("Kolom latitude/longitude tidak tersedia.")
+
+st.divider()
+
+# =========================
+# TREN WAKTU & WILAYAH
+# =========================
+col_t, col_g = st.columns(2)
+with col_t:
+    st.subheader("Tren Kejadian Gempa (UTC)")
+    if not df_temporal.empty and {"event_date_utc", "total_events"}.issubset(df_temporal.columns):
+        temp_df = df_temporal.copy()
+        temp_df["event_date_utc"] = pd.to_datetime(temp_df["event_date_utc"], errors="coerce")
+        trend = temp_df.groupby("event_date_utc", as_index=False)["total_events"].sum()
+        fig_trend = px.line(trend, x="event_date_utc", y="total_events", markers=True)
+        st.plotly_chart(fig_trend, use_container_width=True)
+    else:
+        st.info("Data temporal belum tersedia.")
+
+with col_g:
+    st.subheader("Distribusi Gempa Berdasarkan Wilayah (Top 15)")
+    if not df_geography.empty and {"country_region", "total_events"}.issubset(df_geography.columns):
+        geo_top = df_geography.sort_values("total_events", ascending=False).head(15)
+        fig_geo = px.bar(geo_top, x="country_region", y="total_events")
+        st.plotly_chart(fig_geo, use_container_width=True)
+    else:
+        st.info("Data geografis belum tersedia.")
+
+st.divider()
+
+# =========================
+# TABEL DATA GEMPA
+# =========================
+st.subheader("Data Gempa Bumi")
+display_columns = [
+    "id", "magnitude", "place", "event_time", "depth_km",
+    "magnitude_category", "depth_category", "country_region",
+    "tsunami", "latitude", "longitude",
+]
+available_columns = [col for col in display_columns if col in filtered.columns]
+st.dataframe(filtered[available_columns], use_container_width=True, hide_index=True)
+
+csv_data = filtered[available_columns].to_csv(index=False).encode("utf-8")
+st.download_button(
+    "Unduh Data Gempa (CSV)",
+    data=csv_data,
+    file_name="earthquake_data.csv",
+    mime="text/csv",
+)
+
+st.divider()
+
+# =========================
+# AUDIT PIPELINE & QUARANTINE
+# =========================
+st.subheader("Riwayat Eksekusi Pipeline")
+if not df_audit.empty:
+    st.dataframe(df_audit, use_container_width=True, hide_index=True)
+else:
+    st.info("Belum ada riwayat pipeline.")
+
+st.subheader("Data yang Ditolak (Quarantine)")
+if not df_quarantine.empty:
+    st.dataframe(df_quarantine, use_container_width=True, hide_index=True)
+else:
+    st.success("Belum ada data yang ditolak.")
+
+st.caption("Earthquake Data Dashboard | Final Project IPSD")
+
 
 # =========================
 # TABS UTAMA
