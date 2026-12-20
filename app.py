@@ -6,54 +6,6 @@ import plotly.express as px
 
 from sqlalchemy import create_engine, URL, text
 
-
-
-st.set_page_config(
-    page_title="Earthquake Data Dashboard",
-    page_icon="🌍",
-    layout="wide"
-)
-
-st.title("🌍 Earthquake Data Dashboard")
-st.caption("Dashboard monitoring dan analisis data gempa bumi")
-
-
-
-def get_secret(key):
-    try:
-        return st.secrets[key]
-    except Exception:
-        return os.environ.get(key)
-
-required_keys = [
-    "SUPABASE_HOST",
-    "SUPABASE_PORT",
-    "SUPABASE_DB",
-    "SUPABASE_USER",
-    "SUPABASE_PASSWORD"
-]
-
-missing = [key for key in required_keys if not get_secret(key)]
-
-if missing:
-    st.error("Konfigurasi Supabase belum lengkap: " + ", ".join(missing))
-    st.stop()
-
-connection_url = URL.create(
-    drivername="postgresql+psycopg2",
-    username=get_secret("SUPABASE_USER"),
-    password=get_secret("SUPABASE_PASSWORD"),
-    host=get_secret("SUPABASE_HOST"),
-    port=int(get_secret("SUPABASE_PORT")),
-    database=get_secret("SUPABASE_DB"),
-    query={"sslmode": "require"}
-)
-
-engine = create_engine(connection_url, pool_pre_ping=True)
-
-
-=======
-
 # =========================
 # KONFIGURASI DASHBOARD
 # =========================
@@ -106,7 +58,6 @@ engine = create_engine(connection_url, pool_pre_ping=True)
 # =========================
 # AMBIL DATA DARI SUPABASE
 # =========================
->>>>>>> d84f7f53aedb5ddfa174bf96472c9cf4749ebd4e
 
 @st.cache_data(ttl=60)
 def load_data():
@@ -184,13 +135,9 @@ except Exception as e:
     st.stop()
 
 
-<<<<<<< HEAD
-
-=======
 # =========================
 # FILTER DATA (SIDEBAR)
 # =========================
->>>>>>> d84f7f53aedb5ddfa174bf96472c9cf4749ebd4e
 
 if df_clean.empty:
     st.warning("Belum ada data gempa di tabel earthquakes_clean.")
@@ -244,11 +191,7 @@ selected_category = st.sidebar.selectbox("Pilih Kategori Magnitudo", categories)
 
 search_place = st.sidebar.text_input("Search Location (e.g., Alaska, Japan)")
 
-<<<<<<< HEAD
-
-=======
 # Terapkan semua filter ke DataFrame
->>>>>>> d84f7f53aedb5ddfa174bf96472c9cf4749ebd4e
 filtered = df_clean.copy()
 
 if isinstance(date_range, (tuple, list)) and len(date_range) == 2:
@@ -269,13 +212,9 @@ if search_place:
     ]
 
 
-<<<<<<< HEAD
-
-=======
 # =========================
 # METRIK UTAMA
 # =========================
->>>>>>> d84f7f53aedb5ddfa174bf96472c9cf4749ebd4e
 
 st.subheader("Ringkasan Data Gempa")
 
@@ -302,14 +241,6 @@ col4.metric(
 
 st.divider()
 
-<<<<<<< HEAD
-
-
-st.subheader("Analisis Magnitudo dan Kedalaman")
-
-col1, col2 = st.columns(2)
-
-=======
 # =========================
 # GRAFIK MAGNITUDO DAN KEDALAMAN
 # =========================
@@ -318,7 +249,6 @@ st.subheader("Analisis Magnitudo dan Kedalaman")
 
 col1, col2 = st.columns(2)
 
->>>>>>> d84f7f53aedb5ddfa174bf96472c9cf4749ebd4e
 with col1:
     st.markdown("**Distribusi Kategori Magnitudo**")
 
@@ -355,13 +285,9 @@ with col2:
 
 st.divider()
 
-<<<<<<< HEAD
-
-=======
 # =========================
 # TREN WAKTU
 # =========================
->>>>>>> d84f7f53aedb5ddfa174bf96472c9cf4749ebd4e
 
 st.subheader("Tren Kejadian Gempa")
 
@@ -392,13 +318,9 @@ else:
 
 st.divider()
 
-<<<<<<< HEAD
-
-=======
 # =========================
 # DISTRIBUSI WILAYAH
 # =========================
->>>>>>> d84f7f53aedb5ddfa174bf96472c9cf4749ebd4e
 
 st.subheader("Distribusi Gempa Berdasarkan Wilayah")
 
@@ -422,13 +344,9 @@ else:
 
 st.divider()
 
-<<<<<<< HEAD
-
-=======
 # =========================
 # TABEL DATA GEMPA
 # =========================
->>>>>>> d84f7f53aedb5ddfa174bf96472c9cf4749ebd4e
 
 st.subheader("Data Gempa Bumi")
 
@@ -464,13 +382,9 @@ st.download_button(
 
 st.divider()
 
-<<<<<<< HEAD
-
-=======
 # =========================
 # AUDIT PIPELINE
 # =========================
->>>>>>> d84f7f53aedb5ddfa174bf96472c9cf4749ebd4e
 
 st.subheader("Riwayat Eksekusi Pipeline")
 
