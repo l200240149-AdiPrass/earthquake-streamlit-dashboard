@@ -22,7 +22,6 @@ st.caption("Pipeline: USGS API → PySpark (Google Colab) → Supabase PostgreSQ
 # KONEKSI SUPABASE (FLEKSIBEL)
 # =========================
 def _get_db_config() -> dict:
-    # Prioritas 1: format st.secrets["database"] (dari kode pertama)
     if "database" in st.secrets:
         cfg = st.secrets["database"]
         return {
@@ -33,7 +32,6 @@ def _get_db_config() -> dict:
             "dbname": cfg.get("dbname"),
         }
 
-    # Prioritas 2: flat keys di st.secrets atau environment variables (dari kode kedua)
     def _get(key: str):
         try:
             return st.secrets[key]
@@ -105,7 +103,6 @@ def load_data():
             conn,
             "SELECT * FROM public.earthquakes_clean ORDER BY event_time DESC",
         )
-        # Mendukung nama tabel summary lama (earthquakes_summary) maupun baru (earthquakes_magnitude_summary)
         df_mag = _safe_read_sql(
             conn,
             "SELECT * FROM public.earthquakes_magnitude_summary",
@@ -188,7 +185,7 @@ else:
 if "depth_category" not in df_clean.columns and "depth_km" in df_clean.columns:
     df_clean["depth_category"] = df_clean["depth_km"].apply(_categorize_depth)
 
-# Filter tanggal (jika event_time valid)
+# Filter tanggal (UTC)
 valid_times = df_clean["event_time"].dropna()
 filtered = df_clean.copy()
 
@@ -297,3 +294,11 @@ with tab_overview:
                 x="magnitude_category",
                 y="total_events",
                 color="magnitude_category",
+                text="total_events",
+            )
+            st.plotly_chart(fig_bar, use_container_width=True)
+        else:
+            st.info("Data kategori magnitudo belum tersedia.")
+
+    with col_right:
+        st.subheader("Earthquake Epicenter Map")
